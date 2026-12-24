@@ -1,0 +1,468 @@
+device Bq25895 {
+    default-byte-order: LE,
+    register-address-type: u8,
+    default-access: RW,
+
+    register REG00 {
+        address: 0x00,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field en_hiz 7 -> _ as enum HizMode {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field en_ilim 6 -> _ as enum IlimPin {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field iinlim 5:0 -> _ as try InputCurrentLimit,
+        },
+    },
+    register REG01 {
+        address: 0x01,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field bhot 7:6 -> _ as enum BoostModeHotTemperatureThreshold {
+                /// V_bhot1 (typically 34.75%)
+                Vbhot1: 0b00,
+                /// V_bhot0 (typically 37.75%)
+                Vbhot0: 0b01,
+                /// V_bhot2 (typically 31.25%)
+                Vbhot2: 0b10,
+                /// Disable boost mode thermal protection
+                Disabled: 0b11,
+            },
+            field bcold 5 -> _ as enum BoostModeColdTemperatureThreshold {
+                /// V_bcold0 (typically 77%)
+                Vbcold0: 0b0,
+                /// V_bcold1 (typically 80%)
+                Vbcold1: 0b1,
+            },
+            field vindpm_os 4:0 -> _ as try InputVoltageLimitOffset,
+        },
+    },
+    register REG02 {
+        address: 0x02,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field conv_start 7 -> _ as enum AdcConversionControl {
+                Inactive: 0b0,
+                Started: 0b1,
+            },
+            field conv_rate 6 -> _ as enum AdcConversionRate {
+                Oneshot: 0b0,
+                Continuous: 0b1,
+            },
+            field boost_freq 5 -> _ as enum BoostModeFrequency {
+                MHz_1_5: 0b0,
+                MHz_500: 0b1,
+            },
+            field ico_en 4 -> _ as enum InputCurrentOptimizer {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field hvdcp_en 3 -> _ as enum HighVoltageDcp {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field maxc_en 2 -> _ as enum MaxChargeAdapter {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field force_dpdm 1 -> _ as enum ForceDpDmDetection {
+                No: 0b0,
+                Yes: 0b1,
+            },
+            field auto_dpdm_en 0 -> _ as enum AutomaticDpDmDetection {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+        },
+    },
+    register REG03 {
+        address: 0x03,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field bat_loaden 7 -> _ as enum BatteryLoadEnable {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field wd_rst 6 -> _ as enum I2cWatchdogReset {
+                Normal: 0b0,
+                Reset: 0b1,
+            },
+            field otc_config 5 -> _ as enum BoostMode {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field chg_config 4 -> _ as enum ChargeEnable {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field sys_min 3:1 -> _ as try MinimumSystemVoltageLimit,
+        },
+    },
+    register REG04 {
+        address: 0x04,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field en_pumpx 7 -> _ as enum CurrentPulseControl {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field ichg 6:0 -> _ as try FastChargeCurrentLimit,
+        },
+    },
+    register REG05 {
+        address: 0x05,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field iprechg 7:4 -> _ as try PrechargeCurrentLimit,
+            field iterm 3:0 -> _ as try TerminationCurrentLimit,
+        },
+    },
+    register REG06 {
+        address: 0x06,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field vreg 7:2 -> _ as try ChargeVoltageLimit,
+            field batlowv 1 -> _ as enum BatteryPrechargeFastChargeThreshold {
+                mV_2800: 0b0,
+                mV_3000: 0b1,
+            },
+            field vrechg 0 -> _ as enum BatteryRechargeThresholdOffset {
+               mV_100: 0b0,
+               mV_200: 0b1,
+            },
+        },
+    },
+    register REG07 {
+        address: 0x07,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field en_term 7 -> _ as enum ChargingTermination {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field stat_dis 6 -> _ as enum StatPin {
+                Disabled: 0b1,
+                Enabled: 0b0,
+            },
+            field watchdog 5:4 -> _ as enum WatchdogTimer {
+                Disabled: 0b00,
+                s_40: 0b01,
+                s_80: 0b10,
+                s_160: 0b11,
+            },
+            field en_timer 3 -> _ as enum ChargingSafetyTimer {
+                Disabled: 0b0,
+                Enabled: 0b1,
+            },
+            field chg_timer 2:1 -> _ as enum FastChargeTimer {
+                h_5: 0b00,
+                h_8: 0b01,
+                h_12: 0b10,
+                h_20: 0b11,
+            },
+        },
+    },
+    register REG08 {
+        address: 0x08,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field bat_comp 7:5 -> _ as enum IRCompensationResistor {
+                Disable: 0b000,
+                mOhm_20: 0b001,
+                mOhm_40: 0b010,
+                mOhm_60: 0b011,
+                mOhm_80: 0b100,
+                mOhm_100: 0b101,
+                mOhm_120: 0b110,
+                mOhm_140: 0b111,
+            },
+            field vclamp 4:2 -> _ as try IrCompensationVoltageClamp,
+            field treg 1:0 -> _ as enum ThermalRegulationThreshold {
+                C_60: 0b00,
+                C_80: 0b01,
+                C_100: 0b10,
+                C_120: 0b11,
+            },
+        },
+    },
+    register REG09 {
+        address: 0x09,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field tmr2x_en 6 -> _ as enum SafetyTimerSpeedDuringDpmOrThermalRegulation {
+                Normal: 0b0,
+                Half: 0b1,
+            },
+            field batfet_dis 5 -> _ as enum BatteryFetMode {
+                Normal: 0b0,
+                ForceOff: 0b1,
+            },
+            field batfet_dly 3 -> _ as enum BatteryFetOffDelay {
+                /// Turns off immediately
+                Immediate: 0b0,
+                /// Delayed by t_sm_dly
+                Delayed: 0b1,
+            },
+            field batfet_rst_en 2 -> _ as enum BatteryFetFullSystemReset {
+                Disable: 0b0,
+                Enable: 0b1,
+            },
+            field pumpx_up 1 -> _ as enum CurrentPulseControlVoltageUp {
+                Disable: 0b0,
+                Enable: 0b1,
+            },
+            field pumpx_dn 0 -> _ as enum CurrentPulseControlVoltageDown {
+                Disable: 0b0,
+                Enable: 0b1,
+            },
+        },
+    },
+    register REG0A {
+        address: 0x0a,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field boostv 7:4 -> _ as try BoostModeVoltage,
+        },
+    },
+    register REG0B {
+        address: 0x0b,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field vbus_stat 7:5 RO -> _ as enum VbusStatus {
+                NoInput: 0b000,
+                UsbHostSDP: 0b001,
+                UsbCdp: 0b010,
+                UsbDcp: 0b011,
+                AdjustableHighVoltageDcp: 0b100,
+                UnknownAdapter: 0b101,
+                NonStandardAdapter: 0b110,
+                Otg: 0b111,
+            },
+            field chrg_stat 4:3 RO -> _ as enum ChargingStatus {
+                NotCharging: 0b00,
+                PreCharging: 0b01,
+                FastCharging: 0b10,
+                ChargeTerminationDone: 0b11,
+            },
+            field pg_stat 2 RO -> _ as enum PowerGood {
+                NotGood: 0b0,
+                Good: 0b1,
+            },
+            field sdp_stat 1 RO -> _ as enum UsbInput {
+                Usb100: 0b0,
+                Usb500: 0b1,
+            },
+            field vsys_stat 0 RO -> _ as enum VsysRegulation {
+                /// V_bat > V_sysmin
+                Inactive: 0b0,
+                /// V_bat < V_sysmin
+                Active: 0b1,
+            },
+        },
+    },
+    register REG0C {
+        address: 0x0c,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field watchdog_fault 7 RO -> _ as enum WatchdogStatus {
+                Normal: 0b0,
+                TimerExpired: 0b1,
+            },
+            field boost_fault 6 RO -> _ as enum BoostModeStatus {
+                Normal: 0b0,
+                /// One of: V_bus overloaded in OTG, V_bus over-voltage, battery too low in boost mode
+                Fault: 0b1,
+            },
+            field charge_fault 5:4 RO -> _ as enum ChargeStatus {
+                Normal: 0b00,
+                /// One of: V_bus > V_acov, V_bat < V_bus < V_busmin
+                InputFault: 0b01,
+                ThermalShutdown: 0b10,
+                SafetyTimerExpired: 0b11,
+            },
+            field bat_fault 3 RO -> _ as enum BatteryStatus {
+                Normal: 0b0,
+                /// V_bat > V_batovp
+                OvervoltageProtection: 0b1,
+            },
+            field ntc_fault 2:0 RO -> _ as try enum NtcStatus {
+                Normal: 0b000,
+
+                BuckCold: 0b001,
+                BuckHot: 0b010,
+
+                BoostCold: 0b101,
+                BoostHot: 0b110,
+            },
+        },
+    },
+    register REG0D {
+        address: 0x0d,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field force_vindpm 7 -> _ as enum VinDpmThresholdType {
+                Relative: 0b0,
+                Absolute: 0b1,
+            },
+            field vindpm 6:0 -> _ as try VinDpmAbsoluteThreshold,
+        },
+    },
+    register REG0E {
+        address: 0x0e,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field therm_stat 7 RO -> _ as enum ThermalRegulationStatus {
+                Normal: 0b0,
+                Active: 0b1,
+            },
+            field batv 6:0 RO -> _ as try BatteryVoltage,
+        },
+    },
+    register REG0F {
+        address: 0x0f,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field sysv 6:0 RO -> _ as try SystemVoltage,
+        },
+    },
+    register REG10 {
+        address: 0x10,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field tspct 6:0 RO -> _ as try TsVoltagePct,
+        },
+    },
+    register REG11 {
+        address: 0x11,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field vbus_gc 7 RO -> _ as enum VbusGood {
+                NotGood: 0b0,
+                Good: 0b1,
+            },
+            field vbusv 6:0 RO -> _ as try VbusVoltage,
+        },
+    },
+    register REG12 {
+        address: 0x12,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field ichgr 6:0 RO -> _ as try ChargeCurrent,
+        },
+    },
+    register REG13 {
+        address: 0x13,
+        access: RO,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field vdpm_stat 7 RO -> _ as enum VinDpm {
+                Idle: 0b0,
+                Active: 0b1,
+            },
+            field idpm_stat 6 RO -> _ as enum IinDpm {
+                Idle: 0b0,
+                Active: 0b1,
+            },
+            field idpm_lim 5:0 RO -> _ as try IcoInputCurrentLimit,
+        },
+    },
+    register REG14 {
+        address: 0x14,
+        fields: fieldset _ {
+            size-bytes: 1,
+        
+            field reg_reset 7 -> _ as enum RegisterReset {
+                Normal: 0b0,
+                Reset: 0b1,
+            },
+            field ico_optimized 6 RO -> _ as enum InputCurrentOptimizerStatus {
+                InProgress: 0b0,
+                /// Maximum input current detected
+                Done: 0b1,
+            },
+            field pn 5:3 RO,
+            field ts_profile 2 RO,
+            field dev_rev 1:0 RO,
+        },
+    },
+
+    extern InputCurrentLimit -> u8 {
+        size-bits: 6,
+    },
+    extern InputVoltageLimitOffset -> u8 {
+        size-bits: 5,
+    },
+    extern MinimumSystemVoltageLimit -> u8 {
+        size-bits: 3,
+    },
+    extern FastChargeCurrentLimit -> u8 {
+        size-bits: 7,
+    },
+    extern PrechargeCurrentLimit -> u8 {
+        size-bits: 4,
+    },
+    extern TerminationCurrentLimit -> u8 {
+        size-bits: 4,
+    },
+    extern ChargeVoltageLimit -> u8 {
+        size-bits: 6,
+    },
+    extern IrCompensationVoltageClamp -> u8 {
+        size-bits: 3,
+    },
+    extern BoostModeVoltage -> u8 {
+        size-bits: 4,
+    },
+    extern VinDpmAbsoluteThreshold -> u8 {
+        size-bits: 7,
+    },
+    extern BatteryVoltage -> u8 {
+        size-bits: 7,
+    },
+    extern SystemVoltage -> u8 {
+        size-bits: 7,
+    },
+    extern TsVoltagePct -> u8 {
+        size-bits: 7,
+    },
+    extern VbusVoltage -> u8 {
+        size-bits: 7,
+    },
+    extern ChargeCurrent -> u8 {
+        size-bits: 7,
+    },
+    extern IcoInputCurrentLimit -> u8 {
+        size-bits: 6,
+    },
+}

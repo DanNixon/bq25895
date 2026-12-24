@@ -10,7 +10,7 @@ description = "Embedded Rust driver for the BQ25895 battery charge controller."
 
 [dependencies]
 defmt = "1.0.0"
-device-driver = { version = "1.0.9", default-features = false, features = ["dsl"] }
+device-driver = { version = "2.2.0", features = ["macros"] }
 embedded-hal = "1.0.0"
 embedded-hal-async = "1.0.0"
 num_enum = { version = "0.7.6", default-features = false }
