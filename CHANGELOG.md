@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.6](https://github.com/DanNixon/bq25895/compare/v0.0.5...v0.0.6) - 2027-01-01
+
+### Other
+
+- *(deps)* bump DeterminateSystems/nix-installer-action from 22 to 23
+- *(deps)* bump actions/checkout from 6 to 7
+
 ## [0.0.5](https://github.com/DanNixon/bq25895/compare/v0.0.4...v0.0.5) - 2026-06-21
 
 ### Added
